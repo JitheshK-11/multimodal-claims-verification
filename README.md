@@ -1,161 +1,231 @@
-# HackerRank Orchestrate
+# AI-Powered Multi-Modal Claims Verification System
 
-Starter repository for the **HackerRank Orchestrate** 24-hour hackathon.
+An intelligent claims verification platform that combines **Gemini 2.5 Flash**, multimodal image analysis, and deterministic Python rule engines to automatically evaluate insurance and damage claims.
 
-Build a system that verifies visual evidence for damage claims across three object types: **cars**, **laptops**, and **packages**.
+The system analyzes:
 
-Your system will receive claim conversations, one or more submitted images, user claim history, and minimum evidence requirements. It must decide whether the submitted images support the claim, contradict it, or do not provide enough information.
+* Claim conversations
+* Uploaded images
+* User claim history
+* Evidence requirements
 
-Read [`problem_statement.md`](./problem_statement.md) for the full task spec, input/output schema, and allowed values.
+to determine whether a claim is:
 
----
+* Supported
+* Contradicted
+* Not Enough Information
 
-## Contents
-
-1. [Repository layout](#repository-layout)
-2. [What you need to build](#what-you-need-to-build)
-3. [Where your code goes](#where-your-code-goes)
-4. [Quickstart](#quickstart)
-5. [Evaluation](#evaluation)
-6. [Chat transcript logging](#chat-transcript-logging)
-7. [Submission](#submission)
-8. [Judge interview](#judge-interview)
+while also detecting fraud indicators, prompt injection attempts, and evidence quality issues.
 
 ---
 
-## Repository layout
+# Features
+
+## Multi-Modal Claim Verification
+
+Uses Gemini 2.5 Flash to:
+
+* Analyze claim conversations
+* Inspect uploaded images
+* Identify damaged parts
+* Detect issue types
+* Estimate damage severity
+
+## Deterministic Decision Engine
+
+Business-critical decisions are handled through Python rules to ensure:
+
+* Consistency
+* Explainability
+* Reproducibility
+* Lower operational cost
+
+## Risk Detection
+
+Detects:
+
+* Wrong object submissions
+* Claim mismatches
+* Prompt injection attempts
+* Image manipulation indicators
+* User history risks
+
+## Evidence Validation
+
+Evaluates whether submitted images meet the minimum evidence requirements before making a final decision.
+
+## Caching & Rate Limit Handling
+
+Includes:
+
+* Local response caching
+* Exponential backoff
+* Gemini API quota protection
+* Offline fallback mode
+
+## Evaluation Framework
+
+Measures:
+
+* Claim Status Accuracy
+* Object Part Accuracy
+* Issue Type Accuracy
+* Evidence Sufficiency Accuracy
+* Risk Flag F1 Score
+* Operational Cost and Latency
+
+---
+
+# System Architecture
 
 ```text
-.
-├── AGENTS.md                         # Rules for AI coding tools + transcript logging
-├── problem_statement.md              # Full task description and I/O schema
-├── README.md                         # You are here
-├── code/                             # Build your solution here
-│   ├── main.py                       # Suggested terminal entry point
-│   └── evaluation/
-│       └── main.py                   # Suggested evaluation entry point
-└── dataset/
-    ├── sample_claims.csv             # Inputs + expected outputs for development
-    ├── claims.csv                    # Inputs only; run your system on these rows
-    ├── user_history.csv              # Historical claim counts and risk context
-    ├── evidence_requirements.csv     # Minimum image evidence requirements
-    └── images/
-        ├── sample/                   # Images referenced by sample_claims.csv
-        └── test/                     # Images referenced by claims.csv
+Claims CSV
+     │
+     ▼
+Claim Extraction
+     │
+     ▼
+Gemini Vision Analysis
+     │
+     ▼
+Deterministic Rule Engine
+     │
+     ├── Evidence Validation
+     ├── Risk Assessment
+     ├── Severity Estimation
+     └── Claim Decision
+     │
+     ▼
+Output CSV
 ```
 
 ---
 
-## What you need to build
+# Project Structure
 
-A system that, for each row in `dataset/claims.csv`, produces one row in `output.csv`.
-
-Input fields:
-
-| Column | Meaning |
-|---|---|
-| `user_id` | User submitting the claim; use this to look up `dataset/user_history.csv` |
-| `image_paths` | One or more submitted image paths, separated by semicolons |
-| `user_claim` | Chat transcript describing the issue |
-| `claim_object` | `car`, `laptop`, or `package` |
-
-Required output fields:
-
-| Column | Meaning |
-|---|---|
-| `evidence_standard_met` | Whether the image set is sufficient to evaluate the claim |
-| `evidence_standard_met_reason` | Short reason for the evidence decision |
-| `risk_flags` | Semicolon-separated risk flags, or `none` |
-| `issue_type` | Visible issue type |
-| `object_part` | Relevant object part |
-| `claim_status` | `supported`, `contradicted`, or `not_enough_information` |
-| `claim_status_justification` | Concise explanation grounded in the image evidence |
-| `supporting_image_ids` | Image IDs supporting the decision, or `none` |
-| `valid_image` | Whether the image set is usable for automated review |
-| `severity` | `none`, `low`, `medium`, `high`, or `unknown` |
-
-Hard requirements:
-
-- Must read the provided CSV files and local images.
-- Must produce `output.csv` with the exact schema in `problem_statement.md`.
-- Must include an evaluation workflow
-- Must avoid hardcoded test labels or file-specific answers.
-
-Beyond that you are free to bring your own approach: VLMs, LLMs, structured prompting, rule layers, batching, caching, evaluation pipelines, model comparison, or anything else.
+```text
+hackerrank-orchestrate-june26/
+│
+├── code/
+│   ├── main.py
+│   ├── utils.py
+│   ├── README.md
+│   └── evaluation/
+│       ├── main.py
+│       └── evaluation_report.md
+│
+├── dataset/
+│   ├── claims.csv
+│   ├── sample_claims.csv
+│   ├── user_history.csv
+│   ├── evidence_requirements.csv
+│   └── images/
+│
+├── AGENTS.md
+├── CLAUDE.md
+├── README.md
+└── .gitignore
+```
 
 ---
 
-## Where your code goes
+# Technologies Used
 
-All of your work belongs in [`code/`](./code/). The repo ships with empty starter files that you can grow into your full solution.
-
-Suggested conventions:
-
-- Put your main runnable solution in `code/main.py`, or document your own entry point clearly.
-- Put evaluation code under `code/evaluation/` or an `evaluation/` folder included in your final `code.zip`.
-- Write final predictions to `output.csv`.
+* Python 3.10+
+* Google Gemini 2.5 Flash
+* Multimodal AI
+* Rule-Based Reasoning
+* CSV Processing
+* SHA-256 Response Caching
+* ThreadPoolExecutor
+* Exponential Backoff Retry Logic
 
 ---
 
-## Quickstart
+# Installation
 
-Clone this repository:
+Clone the repository:
 
 ```bash
-git clone git@github.com:interviewstreet/hackerrank-orchestrate-june26.git
-cd hackerrank-orchestrate-june26
+git clone https://github.com/yourusername/claimverify-ai.git
+cd claimverify-ai
 ```
 
-You are free to use any language or runtime. Python, JavaScript, and TypeScript are all reasonable choices.
+Create a `.env` file:
+
+```env
+GEMINI_API_KEY=your_api_key_here
+GEMINI_MODEL=gemini-2.5-flash
+MAX_WORKERS=1
+```
 
 ---
 
-## Evaluation
+# Running the Project
 
-The evaluation report should include:
+Run claim verification:
 
-- metrics on `dataset/sample_claims.csv`
-- at least two strategies, prompts, or model configurations compared
-- the final strategy used for `output.csv`
-- operational analysis covering model calls, token usage, image usage, approximate cost, runtime, and TPM/RPM considerations
+```bash
+python code/main.py
+```
 
----
+Generate evaluation report:
 
-## Chat transcript logging
-
-This repo ships with an `AGENTS.md` that modern AI coding tools may read. It instructs the tool to append conversation turns to a shared log file:
-
-| Platform | Path |
-|---|---|
-| macOS / Linux | `$HOME/hackerrank_orchestrate/log.txt` |
-| Windows | `%USERPROFILE%\hackerrank_orchestrate\log.txt` |
-
-You will upload this log as your chat transcript at submission time. The chat transcript means your conversation with the AI coding tool you used to build the system. It is not the runtime logs, reasoning trace, or conversation history produced by the claim-verification agent you are building.
-
-If you use multiple AI tools, include the relevant conversation logs from all of them in the same transcript file. Separate each tool's section with a clear divider and label it with the tool name.
-
-Never paste secrets into the chat. If secrets are needed, use environment variables.
+```bash
+python code/evaluation/main.py
+```
 
 ---
 
-## Submission
+# Output Schema
 
-Submit the following files as instructed by HackerRank:
+The system generates an `output.csv` file containing:
 
-1. **Code zip**: zip your runnable solution, README, prompts/configs, and evaluation folder. Exclude virtualenvs, `node_modules`, build artifacts, and unnecessary generated files.
-2. **Predictions CSV**: your final `output.csv` for all rows in `dataset/claims.csv`.
-3. **Chat transcript**: the `log.txt` from the path in [Chat transcript logging](#chat-transcript-logging).
-
-Before submitting, confirm:
-
-- `output.csv` has one row per row in `dataset/claims.csv`.
-- `output.csv` has the exact required columns in the exact required order.
-- Your evaluation files are included in `code.zip`.
+* user_id
+* image_paths
+* user_claim
+* claim_object
+* evidence_standard_met
+* evidence_standard_met_reason
+* risk_flags
+* issue_type
+* object_part
+* claim_status
+* claim_status_justification
+* supporting_image_ids
+* valid_image
+* severity
 
 ---
 
-## Judge interview
+# Security Measures
 
-After submission, the AI Judge may ask about your approach, implementation decisions, model usage, evaluation strategy, and how you used AI while building the solution.
+The platform includes protection against:
 
-Be prepared to explain your solution in detail.
+* Prompt Injection Attacks
+* Image Instruction Overlays
+* Non-Original Images
+* Possible Image Manipulation
+* Suspicious User History Patterns
+
+High-risk claims are automatically flagged for manual review.
+
+---
+
+# Future Improvements
+
+* Advanced fraud detection models
+* Multi-image consistency validation
+* Confidence-based manual review routing
+* Enhanced visual grounding
+* Production deployment APIs
+
+---
+
+# Author
+
+Jithesh K
+
+Artificial Intelligence & Machine Learning Engineering Student
+
+Passionate about AI Agents, Machine Learning, Computer Vision, and Applied AI Systems.
