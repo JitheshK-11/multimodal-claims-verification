@@ -1,0 +1,23 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Caches
+code/.cache/
+.cache/
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# User / OS files
+.DS_Store
+Thumbs.db
+
+# Evaluation report and outputs (if they should be ignored, though output.csv might be committed. Let's not ignore output.csv, but ignore cache and env)
